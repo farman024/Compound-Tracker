@@ -557,10 +557,10 @@
 
   <!-- Config -->
   <div class="config-panel">
-    <div class="config-title">⚙ Configure Your Plan</div>
+    <div class="config-title" style="display:flex;align-items:center;gap:7px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.1" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M12.8 3.2l-1.4 1.4M4.6 11.4l-1.4 1.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg> SET YOUR VAULT PLAN</div>
     <div class="config-grid">
       <div class="input-group">
-        <label>Starting Capital ($)</label>
+        <label>Vault Seed ($)</label>
         <input type="number" id="startBalance" value="500" min="1">
       </div>
       <div class="input-group">
@@ -568,7 +568,7 @@
         <input type="number" id="monthlyReturn" value="8" min="1" max="100" step="0.5">
       </div>
       <div class="input-group">
-        <label>Monthly Deposit ($)</label>
+        <label>Gold Poured In ($)</label>
         <input type="number" id="monthlyDeposit" value="400" min="0">
       </div>
       <div class="input-group">
@@ -576,11 +576,11 @@
         <input type="number" id="months" value="24" min="1" max="60">
       </div>
       <div class="input-group">
-        <label>Prop Payout Split (%)</label>
+        <label>The Firm's Cut of Gains (%)</label>
         <input type="number" id="payoutSplit" value="80" min="50" max="100">
       </div>
       <div class="input-group">
-        <label>Withdraw After Month</label>
+        <label>Cash Out Starting Month</label>
         <input type="number" id="withdrawAfter" value="12" min="0">
       </div>
     </div>
@@ -590,37 +590,37 @@
   <!-- Summary -->
   <div class="summary-grid" id="summaryGrid">
     <div class="stat-card" id="card1">
-      <div class="stat-label">Final Balance</div>
+      <div class="stat-label">VAULT TOTAL</div>
       <div class="stat-value" id="finalBalance">—</div>
       <div class="stat-sub" id="finalBalanceSub"></div>
     </div>
     <div class="stat-card" id="card2">
-      <div class="stat-label">Total Profit</div>
+      <div class="stat-label">GOLD GAINED</div>
       <div class="stat-value green" id="totalProfit">—</div>
       <div class="stat-sub" id="totalProfitSub"></div>
     </div>
     <div class="stat-card" id="card3">
-      <div class="stat-label">Best Month</div>
+      <div class="stat-label">RICHEST MONTH</div>
       <div class="stat-value small green" id="bestMonth">—</div>
       <div class="stat-sub" id="bestMonthSub"></div>
     </div>
     <div class="stat-card" id="card4">
-      <div class="stat-label">2x Achieved</div>
+      <div class="stat-label">2X GOLD</div>
       <div class="stat-value small" id="doubleMonth">—</div>
-      <div class="stat-sub">months to double</div>
+      <div class="stat-sub">months to forge 2x gold</div>
     </div>
   </div>
 
   <!-- Milestones -->
   <div class="progress-section" id="progressSection">
-    <div class="progress-title">🏆 Milestone Progress</div>
+    <div class="progress-title" style="display:flex;align-items:center;gap:7px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M5 2h6v4a3 3 0 0 1-6 0V2z" stroke="currentColor" stroke-width="1.3"/><path d="M6 13h4M8 9v4M5 3H3.5A1.5 1.5 0 0 0 4 5.5V6h1M11 3h1.5A1.5 1.5 0 0 1 12 5.5V6h-1" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg> VAULT TIERS</div>
     <div id="milestoneRows"></div>
   </div>
 
   <!-- Table -->
   <div class="table-wrap">
     <div class="table-header">
-      <div class="table-title">📊 Month-by-Month Breakdown</div>
+      <div class="table-title" style="display:flex;align-items:center;gap:7px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 13h12M4 9v3M7 6v6M10 4v8M13 8v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> VAULT LEDGER</div>
       <button class="toggle-btn" id="toggleBtn" onclick="toggleRows()">Show All</button>
     </div>
     <table>
@@ -641,18 +641,18 @@
   <!-- Real Monthly Log -->
   <div class="log-section">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <div class="log-title" style="margin-bottom:0">📝 Log Real Monthly Results</div>
+      <div class="log-title" style="margin-bottom:0;display:flex;align-items:center;gap:7px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3" y="1.5" width="10" height="13" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5 4h6M5 7h6M5 10h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg> THE HUNT LOG</div>
       <button onclick="clearAllLogs()" style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--muted);background:none;border:1px solid var(--border);padding:4px 12px;border-radius:2px;cursor:pointer;" onmouseover="this.style.color='var(--red)';this.style.borderColor='var(--red)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">Clear All</button>
     </div>
     <div class="log-entry-form">
       <input type="text" id="logMonth" placeholder="e.g. Jan 2025">
-      <input type="number" id="logOrganic" placeholder="Organic growth ($)" step="0.01">
-      <input type="number" id="logInjected" placeholder="Injected growth ($)" step="0.01">
+      <input type="number" id="logOrganic" placeholder="Gold mined ($)" step="0.01">
+      <input type="number" id="logInjected" placeholder="Gold carried in ($)" step="0.01">
       <button class="btn-log" onclick="addLog()">+ LOG</button>
     </div>
     <div style="display:flex;gap:20px;margin:-8px 0 16px;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">
-      <span style="color:var(--green)">● Organic</span> = your trading returns &nbsp;&nbsp;
-      <span style="color:#7B9EFF">● Injected</span> = prop firm payouts deposited
+      <span style="color:var(--green)">Organic</span> = how the vault farms its own gold &nbsp;&nbsp;
+      <span style="color:#7B9EFF">Injected</span> = gold carried in from the wild (firm payouts)
     </div>
     <div class="log-list" id="logList">
       <div class="empty-log">No entries yet — log your first month's result above</div>
@@ -662,7 +662,7 @@
   <!-- Quote -->
   <div class="quote-bar">
     <div class="quote-text">"Discipline is a key to profits and FOMO is a path to loss."</div>
-    <div class="quote-author">— Farman · Prop Firm Trader</div>
+    <div class="quote-author">— Farman · Vault Keeper</div>
   </div>
 
 </div>
@@ -674,6 +674,7 @@
   let LOG_ANCHOR = 500;
 
   const milestones = [500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+  const TIER_NAMES = { 500:'First Nugget', 1000:'Sparrow Hoard', 2500:'Copper Vault', 5000:'Bronze Vault', 10000:'Silver Vault', 25000:'Gold Vault', 50000:'Royal Vault', 100000:'Citadel Vault', 250000:'Sovereign Vault', 500000:"Emperor's Vault", 1000000:'Legendary Vault' };
   const STORAGE_KEY = 'falcons_hunt_logs';
   const CONFIG_KEY  = 'falcons_hunt_config';
 
@@ -762,10 +763,10 @@
 
       let note = '';
       for(const ms of milestones) {
-        if(opening < ms && balance >= ms) { note = '🏆 HIT ' + fmt(ms); break; }
+        if(opening < ms && balance >= ms) { note = 'SEALED ' + fmt(ms); break; }
       }
-      if(withdrawAfter > 0 && m === withdrawAfter) note = (note ? note + ' · ' : '') + '💸 Start withdrawing';
-      if(withdrawn > 0) note = (note ? note + ' · ' : '') + '💸 ' + fmtFull(withdrawn) + ' withdrawn';
+      if(withdrawAfter > 0 && m === withdrawAfter) note = (note ? note + ' · ' : '') + 'CASH OUT BEGINS';
+      if(withdrawn > 0) note = (note ? note + ' · ' : '') + 'BAGGED ' + fmtFull(withdrawn);
       tableData.push({ m, opening, gain, dep, withdrawn, balance, note });
     }
 
@@ -802,6 +803,8 @@
       row.className = 'milestone-row';
       row.innerHTML = `
         <div class="milestone-label">${fmt(ms)}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--gold-dim)">${TIER_NAMES[ms] || 'Vault Tier'}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--gold-dim)">${TIER_NAMES[ms] || 'Vault Tier'}</div>
         <div class="progress-bar-bg">
           <div class="progress-bar-fill" data-pct="${pct}" style="width:0%"></div>
         </div>
@@ -824,7 +827,7 @@
     const rows = showAll ? tableData : tableData.slice(0, 12);
     rows.forEach(row => {
       const tr = document.createElement('tr');
-      if(row.note.includes('🏆')) tr.classList.add('milestone');
+      if(row.note.includes('SEALED')) tr.classList.add('milestone');
       tr.innerHTML = `
         <td><span class="month-num">M${row.m}</span></td>
         <td>${fmtFull(row.opening)}</td>
@@ -897,19 +900,19 @@
     list.innerHTML = `
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;padding:14px;background:var(--surface2);border-radius:4px;border:1px solid var(--border)">
         <div style="text-align:center">
-          <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Organic Growth</div>
+          <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px">GOLD MINED</div>
           <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--green)">+${fmtFull(totalOrganic)}</div>
           <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">${orgPct}% of total</div>
         </div>
         <div style="text-align:center">
-          <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Injected Growth</div>
+          <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px">GOLD CARRIED IN</div>
           <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#7B9EFF">+${fmtFull(totalInjected)}</div>
           <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">${injPct}% of total</div>
         </div>
         <div style="text-align:center">
-          <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Total Returns</div>
+          <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px">GOLD HOARDED</div>
           <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold)">+${fmtFull(totalActual)}</div>
-          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">all months combined</div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">total gold in the vault</div>
         </div>
       </div>
     `;
