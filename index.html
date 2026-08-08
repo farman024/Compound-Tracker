@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Falcon's Hunt — Wealth Builder</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
-<!-- Falcon Favicon -->
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦅</text></svg>">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#F5C842">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wealth Builder">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root {
     --gold: #F5C842;
@@ -667,19 +671,24 @@
   let tableData = [];
   let showAll = false;
   let logs = [];
+  let LOG_ANCHOR = 500;
 
-  const milestones = [500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
+  const milestones = [500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
   const STORAGE_KEY = 'falcons_hunt_logs';
   const CONFIG_KEY  = 'falcons_hunt_config';
 
   // ── Persist helpers ──────────────────────────────────────────────
+  const ANCHOR_KEY = 'falcons_hunt_anchor';
+
   function saveLogs() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(logs)); } catch(e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(logs)); localStorage.setItem(ANCHOR_KEY, String(LOG_ANCHOR)); } catch(e) {}
   }
 
   function loadLogs() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
+      const anchor = localStorage.getItem(ANCHOR_KEY);
+      LOG_ANCHOR = anchor ? parseFloat(anchor) : 0;
       return raw ? JSON.parse(raw) : [];
     } catch(e) { return []; }
   }
@@ -729,19 +738,25 @@
     const start        = parseFloat(document.getElementById('startBalance').value) || 500;
     const rate         = parseFloat(document.getElementById('monthlyReturn').value) / 100 || 0.08;
     const deposit      = parseFloat(document.getElementById('monthlyDeposit').value) || 0;
+    const splitVal     = parseFloat(document.getElementById('payoutSplit').value);
+    const payout       = isFinite(splitVal) && splitVal > 0 ? splitVal / 100 : 0.80;
     const totalMonths  = parseInt(document.getElementById('months').value) || 24;
-    const withdrawAfter= parseInt(document.getElementById('withdrawAfter').value) || 12;
+    const withdrawVal   = document.getElementById('withdrawAfter').value;
+      const withdrawAfter = withdrawVal === '' ? 12 : (parseInt(withdrawVal) || 0);
 
     tableData = [];
-    let balance = start, totalDeposited = start, bestGain = 0, bestGainMonth = 1, doubleMonth = null;
+    let balance = start, totalDeposited = start, totalWithdrawn = 0, bestGain = 0, bestGainMonth = 1, doubleMonth = null;
     const doubleTarget = start * 2;
 
     for(let m = 1; m <= totalMonths; m++) {
-      const opening = balance;
-      const gain    = opening * rate;
-      const dep     = m > 1 ? deposit : 0;
-      balance       = opening + gain + dep;
-      if(m > 1) totalDeposited += deposit;
+      const opening     = balance;
+      const gain        = opening * rate * payout;
+      const dep         = deposit;
+      const withdrawing = withdrawAfter > 0 && m > withdrawAfter;
+      const withdrawn   = withdrawing ? Math.max(0, gain) : 0;
+      balance           = opening + gain + dep - withdrawn;
+      totalDeposited   += dep;
+      totalWithdrawn   += withdrawn;
       if(gain > bestGain) { bestGain = gain; bestGainMonth = m; }
       if(!doubleMonth && balance >= doubleTarget) doubleMonth = m;
 
@@ -749,17 +764,18 @@
       for(const ms of milestones) {
         if(opening < ms && balance >= ms) { note = '🏆 HIT ' + fmt(ms); break; }
       }
-      if(m === withdrawAfter) note = (note ? note + ' · ' : '') + '💸 Start withdrawing';
-      tableData.push({ m, opening, gain, dep, balance, note });
+      if(withdrawAfter > 0 && m === withdrawAfter) note = (note ? note + ' · ' : '') + '💸 Start withdrawing';
+      if(withdrawn > 0) note = (note ? note + ' · ' : '') + '💸 ' + fmtFull(withdrawn) + ' withdrawn';
+      tableData.push({ m, opening, gain, dep, withdrawn, balance, note });
     }
 
     const finalBalance = tableData[tableData.length - 1].balance;
-    const totalProfit  = finalBalance - totalDeposited;
+    const totalProfit  = (finalBalance - totalDeposited) + totalWithdrawn;
 
     document.getElementById('finalBalance').textContent    = fmt(finalBalance);
     document.getElementById('finalBalanceSub').textContent = fmtFull(finalBalance);
     document.getElementById('totalProfit').textContent     = fmt(totalProfit);
-    document.getElementById('totalProfitSub').textContent  = '+' + (((finalBalance - totalDeposited) / totalDeposited) * 100).toFixed(0) + '% return on invested';
+    document.getElementById('totalProfitSub').textContent  = '+' + ((totalProfit / totalDeposited) * 100).toFixed(0) + '% return on invested';
     document.getElementById('bestMonth').textContent       = fmtFull(bestGain);
     document.getElementById('bestMonthSub').textContent    = 'in month ' + bestGainMonth;
     document.getElementById('doubleMonth').textContent     = doubleMonth ? 'Month ' + doubleMonth : 'Beyond range';
@@ -776,7 +792,8 @@
   function renderMilestones(start, finalBalance, data, totalMonths) {
     const container = document.getElementById('milestoneRows');
     container.innerHTML = '';
-    const relevantMilestones = milestones.filter(ms => ms >= start * 0.9);
+    const pool    = milestones.filter(ms => ms > start);
+        const relevantMilestones = (pool.length ? pool : milestones.slice(-3)).slice(0, 6);
 
     relevantMilestones.forEach(ms => {
       const achieved = data.find(d => d.balance >= ms);
@@ -836,9 +853,10 @@
 
     if(!month || (organic === 0 && injected === 0)) return;
 
-    const prevBalance = logs.length > 0 ? logs[logs.length-1].balance : start;
+    if(logs.length === 0) LOG_ANCHOR = start;
+      const prevBalance = logs.length > 0 ? logs[logs.length-1].balance : start;
     const newBalance  = prevBalance + actual;
-    const pct         = ((actual / prevBalance) * 100).toFixed(1);
+    const pct         = prevBalance > 0 ? ((actual / prevBalance) * 100).toFixed(1) : '0.0';
 
     logs.push({ month, organic, injected, actual, balance: newBalance, pct });
     saveLogs();
@@ -852,8 +870,7 @@
   // ── Delete log entry ─────────────────────────────────────────────
   function deleteLog(index) {
     logs.splice(index, 1);
-    const start = parseFloat(document.getElementById('startBalance').value) || 500;
-    let runningBalance = start;
+    let runningBalance = LOG_ANCHOR > 0 ? LOG_ANCHOR : 0;
     logs = logs.map(entry => {
       runningBalance += entry.actual;
       return { ...entry, balance: runningBalance };
@@ -963,5 +980,6 @@ window.addEventListener('load', function() {
   img.parentNode.insertBefore(canvas, img);
 });
 </script>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }</script>
 </body>
 </html>
