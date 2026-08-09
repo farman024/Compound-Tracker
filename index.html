@@ -1025,7 +1025,15 @@
 
     const sel = document.getElementById('logMonth');
     const nextIdx = sel.selectedIndex + 1;
-    if(nextIdx < sel.options.length) sel.selectedIndex = nextIdx;
+    if(nextIdx < sel.options.length) {
+      sel.selectedIndex = nextIdx;
+    } else {
+      // beyond the last option — create the next month on the fly
+      const lastLabel = sel.options[sel.options.length - 1].value;
+      const d = monthFromLabel(lastLabel);
+      appendLogMonth(new Date(d.getFullYear(), d.getMonth() + 1, 1));
+      sel.selectedIndex = sel.options.length - 1;
+    }
     document.getElementById('logOrganic').value  = '';
     document.getElementById('logInjected').value = '';
   }
@@ -1108,20 +1116,71 @@
   }
 
   // ── Init on page load ────────────────────────────────────────────
+  const MONTH_LABELS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let logMonthLatest = '';
+
+  function monthLabel(d) {
+    return MONTH_LABELS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function monthFromLabel(label) {
+    const parts = label.split(' ');
+    const m = Math.max(0, MONTH_LABELS.indexOf(parts[0]));
+    const y = parseInt(parts[1], 10);
+    return new Date(y, m, 1);
+  }
+
+  function appendLogMonth(d) {
+    const sel = document.getElementById('logMonth');
+    if(!sel) return;
+    const label = monthLabel(d);
+    // avoid duplicates
+    let last = sel.options[sel.options.length - 1];
+    if(last && last.value === label) return;
+    const opt = document.createElement('option');
+    opt.value = label;
+    opt.textContent = label;
+    sel.appendChild(opt);
+    logMonthLatest = label;
+    return opt;
+  }
+
   function populateLogMonth() {
     const sel = document.getElementById('logMonth');
     if(!sel) return;
     const now = new Date();
-    const labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     sel.innerHTML = '';
     for(let back = 18; back >= 0; back--) {
       const d = new Date(now.getFullYear(), now.getMonth() - back, 1);
-      const label = labels[d.getMonth()] + ' ' + d.getFullYear();
+      const label = monthLabel(d);
       const opt = document.createElement('option');
       opt.value = label;
       opt.textContent = label;
       if(back === 0) opt.selected = true;
       sel.appendChild(opt);
+    }
+    logMonthLatest = monthLabel(new Date(now.getFullYear(), now.getMonth(), 1));
+  }
+
+  // Roll over live: when the calendar month changes while the app is open,
+  // append the new current month to the dropdown so logging stays current.
+  function ensureLogMonthCurrent() {
+    const sel = document.getElementById('logMonth');
+    if(!sel) return;
+    const now = new Date();
+    const cur = monthLabel(new Date(now.getFullYear(), now.getMonth(), 1));
+    if(cur === logMonthLatest) {
+      // if latest option is somehow empty, refill
+      const last = sel.options[sel.options.length - 1];
+      if(!last || last.value !== logMonthLatest) populateLogMonth();
+      return;
+    }
+    // advance from latest by one month at a time until reaching current month
+    let d = monthFromLabel(logMonthLatest);
+    d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    while(monthLabel(d) <= cur) {
+      appendLogMonth(d);
+      d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
     }
   }
 
@@ -1136,6 +1195,9 @@
     document.querySelectorAll('.config-grid input').forEach(inp => {
       inp.addEventListener('change', calculate);
     });
+
+    // Watch for month rollover every 60s
+    setInterval(ensureLogMonthCurrent, 60000);
   });
 </script>
 <script>
