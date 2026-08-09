@@ -525,7 +525,8 @@
     margin-bottom: 10px;
   }
 
-  .log-entry-form input {
+  .log-entry-form input,
+  .log-entry-form select {
     background: var(--surface2);
     border: 1px solid rgba(245,200,66,0.15);
     color: var(--text);
@@ -535,6 +536,8 @@
     border-radius: 3px;
     outline: none;
   }
+  .log-entry-form select option { background: var(--surface2); color: var(--text); }
+  .log-entry-form select:focus { border-color: var(--gold); }
 
   .log-entry-form input:focus { border-color: var(--gold); }
 
@@ -773,7 +776,7 @@
       <button onclick="clearAllLogs()" style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--muted);background:none;border:1px solid var(--border);padding:4px 12px;border-radius:2px;cursor:pointer;" onmouseover="this.style.color='var(--red)';this.style.borderColor='var(--red)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">Clear All</button>
     </div>
     <div class="log-entry-form">
-      <input type="text" id="logMonth" placeholder="e.g. Jan 2025">
+      <select id="logMonth" style="appearance:none;-webkit-appearance:none"></select>
       <input type="number" id="logOrganic" placeholder="Gold mined ($)" step="0.01">
       <input type="number" id="logInjected" placeholder="Gold carried in ($)" step="0.01">
       <button class="btn-log" onclick="addLog()">+ LOG</button>
@@ -1020,7 +1023,9 @@
     saveLogs();
     renderLogs();
 
-    document.getElementById('logMonth').value    = '';
+    const sel = document.getElementById('logMonth');
+    const nextIdx = sel.selectedIndex + 1;
+    if(nextIdx < sel.options.length) sel.selectedIndex = nextIdx;
     document.getElementById('logOrganic').value  = '';
     document.getElementById('logInjected').value = '';
   }
@@ -1103,9 +1108,27 @@
   }
 
   // ── Init on page load ────────────────────────────────────────────
+  function populateLogMonth() {
+    const sel = document.getElementById('logMonth');
+    if(!sel) return;
+    const now = new Date();
+    const labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    sel.innerHTML = '';
+    for(let back = 18; back >= 0; back--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - back, 1);
+      const label = labels[d.getMonth()] + ' ' + d.getFullYear();
+      const opt = document.createElement('option');
+      opt.value = label;
+      opt.textContent = label;
+      if(back === 0) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     loadConfig();           // Restore saved settings
     logs = loadLogs();      // Restore saved logs
+    populateLogMonth();
     calculate();            // Run calculation
     renderLogs();           // Render saved logs
 
