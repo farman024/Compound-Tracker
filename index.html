@@ -982,7 +982,10 @@
     if(id === 'tab-tiers') {
       setTimeout(() => {
         document.querySelectorAll('.progress-bar-fill').forEach(bar => {
-          bar.style.width = bar.dataset.pct + '%';
+          bar.style.width = '0%';
+          requestAnimationFrame(() => {
+            bar.style.width = bar.dataset.pct + '%';
+          });
         });
       }, 80);
     }
