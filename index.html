@@ -126,6 +126,23 @@
     margin-top: 12px;
   }
 
+  .coin-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
+    opacity: 0.9;
+  }
+  .coin-row svg { animation: coinSpin 5s ease-in-out infinite; }
+  .coin-row svg:nth-child(1) { animation-delay: 0.2s; }
+  .coin-row svg:nth-child(2) { animation-delay: 0.6s; }
+  .coin-row svg:nth-child(3) { animation-delay: 1s; }
+  @keyframes coinSpin {
+    0%, 100% { transform: translateY(0) rotateY(0deg); }
+    50%      { transform: translateY(-6px) rotateY(360deg); }
+  }
+
   /* Config Panel */
   .config-panel {
     background: var(--surface);
@@ -259,6 +276,22 @@
     font-size: 10px;
     color: var(--muted);
     margin-top: 4px;
+  }
+
+  .stat-progress-bg {
+    margin-top: 12px;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .stat-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius: 2px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   /* Table */
@@ -552,7 +585,12 @@
     </div>
     <h1>FALCON'S<br><span>VAULT</span></h1>
     <div class="header-badge">Falcon's Hunt</div>
-    <div class="header-sub">Trader Who Builds Alone — Wealth Builder</div>
+    <div class="coin-row">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#C9A020" stroke="#8a6d12"/><circle cx="12" cy="12" r="8" stroke="rgba(255,255,255,0.25)" stroke-dasharray="3 2"/><path d="M8.5 8 12 12l-3.5 4M15.5 8 12 12l3.5 4" stroke="#6b5210" stroke-width="1" fill="none"/></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#F5C842" stroke="#c9a020"/><circle cx="12" cy="12" r="8" stroke="rgba(0,0,0,0.15)" stroke-dasharray="3 2"/><text x="12" y="16" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="12" fill="#6b5210">F</text></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#C9A020" stroke="#8a6d12"/><circle cx="12" cy="12" r="8" stroke="rgba(255,255,255,0.25)" stroke-dasharray="3 2"/><path d="M8 8 4 12l4 4M16 8l4 4-4 4" stroke="#6b5210" stroke-width="1" fill="none"/></svg>
+    </div>
+    <div class="header-sub">The Lone Hoarder — Guarding the Vault</div>
   </div>
 
   <!-- Config -->
@@ -564,7 +602,7 @@
         <input type="number" id="startBalance" value="500" min="1">
       </div>
       <div class="input-group">
-        <label>Monthly Return (%)</label>
+        <label>Hunt Yield (%)</label>
         <input type="number" id="monthlyReturn" value="8" min="1" max="100" step="0.5">
       </div>
       <div class="input-group">
@@ -572,7 +610,7 @@
         <input type="number" id="monthlyDeposit" value="400" min="0">
       </div>
       <div class="input-group">
-        <label>Projection (Months)</label>
+        <label>Hunt Length (Months)</label>
         <input type="number" id="months" value="24" min="1" max="60">
       </div>
       <div class="input-group">
@@ -584,7 +622,7 @@
         <input type="number" id="withdrawAfter" value="12" min="0">
       </div>
     </div>
-    <button class="btn-calculate" onclick="calculate()">CALCULATE MY WEALTH</button>
+    <button class="btn-calculate" onclick="calculate()">FORGE THE HOARD</button>
   </div>
 
   <!-- Summary -->
@@ -608,6 +646,7 @@
       <div class="stat-label">2X GOLD</div>
       <div class="stat-value small" id="doubleMonth">—</div>
       <div class="stat-sub">months to forge 2x gold</div>
+      <div class="stat-progress-bg"><div class="stat-progress-fill" id="doubleBar" style="width:0%"></div></div>
     </div>
   </div>
 
@@ -627,10 +666,10 @@
       <thead>
         <tr>
           <th>Month</th>
-          <th>Opening Balance</th>
-          <th>Monthly Gain</th>
-          <th>Deposit</th>
-          <th>Closing Balance</th>
+          <th>Opening Gold</th>
+          <th>Gold Mined</th>
+          <th>Gold Poured In</th>
+          <th>Vault Balance</th>
           <th>Note</th>
         </tr>
       </thead>
@@ -655,7 +694,7 @@
       <span style="color:#7B9EFF">Injected</span> = gold carried in from the wild (firm payouts)
     </div>
     <div class="log-list" id="logList">
-      <div class="empty-log">No entries yet — log your first month's result above</div>
+      <div class="empty-log"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:-4px;margin-right:6px"><circle cx="12" cy="12" r="10" fill="#C9A020" stroke="#8a6d12"/><path d="M9 9v2M9 13v2M15 9v2M15 13v2" stroke="#6b5210" stroke-width="1.2" stroke-linecap="round"/></svg>No entries yet — log your first month's result above</div>
     </div>
   </div>
 
@@ -675,6 +714,7 @@
 
   const milestones = [500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
   const TIER_NAMES = { 500:'First Nugget', 1000:'Sparrow Hoard', 2500:'Copper Vault', 5000:'Bronze Vault', 10000:'Silver Vault', 25000:'Gold Vault', 50000:'Royal Vault', 100000:'Citadel Vault', 250000:'Sovereign Vault', 500000:"Emperor's Vault", 1000000:'Legendary Vault' };
+  const TIER_COLORS = { 500:'#CD7F32', 1000:'#C0A060', 2500:'#B87333', 5000:'#CD7F32', 10000:'#C0C0C0', 25000:'#FFD54A', 50000:'#A78BFA', 100000:'#60A5FA', 250000:'#F472B6', 500000:'#38BDF8', 1000000:'#FF8A00' };
   const STORAGE_KEY = 'falcons_hunt_logs';
   const CONFIG_KEY  = 'falcons_hunt_config';
 
@@ -776,10 +816,18 @@
     document.getElementById('finalBalance').textContent    = fmt(finalBalance);
     document.getElementById('finalBalanceSub').textContent = fmtFull(finalBalance);
     document.getElementById('totalProfit').textContent     = fmt(totalProfit);
-    document.getElementById('totalProfitSub').textContent  = '+' + ((totalProfit / totalDeposited) * 100).toFixed(0) + '% return on invested';
+    document.getElementById('totalProfitSub').textContent  = '+' + ((totalProfit / totalDeposited) * 100).toFixed(0) + '% on gold poured in';
     document.getElementById('bestMonth').textContent       = fmtFull(bestGain);
-    document.getElementById('bestMonthSub').textContent    = 'in month ' + bestGainMonth;
-    document.getElementById('doubleMonth').textContent     = doubleMonth ? 'Month ' + doubleMonth : 'Beyond range';
+    document.getElementById('bestMonthSub').textContent    = 'mined in month ' + bestGainMonth;
+    document.getElementById('doubleMonth').textContent     = doubleMonth ? 'Month ' + doubleMonth : 'Beyond the hunt';
+    const doubleBar = document.getElementById('doubleBar');
+    if(doubleBar) {
+      doubleBar.style.width = Math.min(100, (finalBalance / doubleTarget) * 100) + '%';
+      doubleBar.style.width = '0%';
+      requestAnimationFrame(() => {
+        doubleBar.style.width = Math.min(100, (finalBalance / doubleTarget) * 100) + '%';
+      });
+    }
 
     ['card1','card2','card3','card4'].forEach((id, i) => {
       setTimeout(() => document.getElementById(id).classList.add('active'), i * 100);
@@ -799,14 +847,14 @@
     relevantMilestones.forEach(ms => {
       const achieved = data.find(d => d.balance >= ms);
       const pct = Math.min(100, (finalBalance / ms) * 100);
+      const tierColor = TIER_COLORS[ms] || 'var(--gold-dim)';
       const row = document.createElement('div');
       row.className = 'milestone-row';
       row.innerHTML = `
         <div class="milestone-label">${fmt(ms)}</div>
-        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--gold-dim)">${TIER_NAMES[ms] || 'Vault Tier'}</div>
-        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--gold-dim)">${TIER_NAMES[ms] || 'Vault Tier'}</div>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" data-pct="${pct}" style="width:0%"></div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:${achieved ? tierColor : 'var(--gold-dim)'}">${TIER_NAMES[ms] || 'Vault Tier'}</div>
+        <div class="progress-bar-bg" style="background:${achieved ? tierColor + '22' : 'var(--surface2)'}">
+          <div class="progress-bar-fill" data-pct="${pct}" style="width:0%;${achieved ? 'background:' + tierColor + ';' : ''}"></div>
         </div>
         <div class="milestone-month">${achieved ? 'Mo. ' + achieved.m : 'TBD'}</div>
       `;
@@ -886,7 +934,7 @@
   function renderLogs() {
     const list = document.getElementById('logList');
     if(logs.length === 0) {
-      list.innerHTML = '<div class="empty-log">No entries yet — log your first month\'s result above</div>';
+      list.innerHTML = '<div class="empty-log"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:-4px;margin-right:6px"><circle cx="12" cy="12" r="10" fill="#C9A020" stroke="#8a6d12"/><path d="M9 9v2M9 13v2M15 9v2M15 13v2" stroke="#6b5210" stroke-width="1.2" stroke-linecap="round"/></svg>No entries yet — log your first month\'s result above</div>';
       return;
     }
 
