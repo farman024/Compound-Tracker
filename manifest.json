@@ -1,0 +1,10 @@
+{
+  "name": "Falcon's Vault — Wealth Builder",
+  "short_name": "Wealth Builder",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080A0F",
+  "theme_color": "#F5C842",
+  "description": "Compound interest calculator & wealth tracker",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
