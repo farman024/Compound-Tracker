@@ -400,6 +400,21 @@
     stroke-linejoin: round;
   }
   .chart-svg .bagged-dot { fill: #7B9EFF; }
+  .chart-svg .actual-line {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 5 4;
+  }
+  .chart-svg .actual-dot { fill: var(--green); }
+  .chart-svg .legend-label {
+    fill: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
   .chart-svg .tick-label {
     fill: var(--muted);
     font-family: 'DM Mono', monospace;
@@ -789,7 +804,7 @@
   <div class="chart-panel">
     <div class="chart-title" style="display:flex;align-items:center;gap:7px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 12.5h12M3.5 12V7.5M7 12V4.5M10.5 12v-5M14 12V3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> VAULT TRAJECTORY</div>
     <div id="chartBox"></div>
-    <div class="chart-hint">Projected vault balance — gold bars are the bagged income after cash-out begins</div>
+    <div class="chart-hint">Solid gold = projected plan · dashed green = your actual logged balance</div>
   </div>
   </div>
 
@@ -1124,16 +1139,15 @@
   function renderChart() {
     const box = document.getElementById('chartBox');
     if(!box || !tableData.length) return;
-    const W = 820, H = 250, padL = 56, padR = 20, padT = 18, padB = 30;
+    const W = 820, H = 250, padL = 56, padR = 20, padT = 26, padB = 30;
     const n = tableData.length;
-    const maxVal = Math.max(...tableData.map(d => d.balance)) * 1.15 || 1;
+    const maxProj = Math.max(...tableData.map(d => d.balance)) * 1.15 || 1;
+    const maxLog  = logs.length ? Math.max(LOG_ANCHOR, ...logs.map(l => l.balance)) * 1.1 : 0;
+    const maxVal  = Math.max(maxProj, maxLog, 1);
     const iw = W - padL - padR, ih = H - padT - padB;
 
     const x = i => padL + (n === 1 ? iw / 2 : (i * iw) / (n - 1));
     const y = v => padT + ih - (v / maxVal) * ih;
-
-    let pts = tableData.map((d, i) => `${x(i).toFixed(1)},${y(d.balance).toFixed(1)}`);
-    const area = `${padL},${y(0).toFixed(1)} ${pts.join(' ')} ${x(n - 1).toFixed(1)},${y(0).toFixed(1)}`;
 
     // Y gridlines + labels (4 lines)
     let grid = '', ylabels = '';
@@ -1142,6 +1156,23 @@
       const gy = y(val);
       grid += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" class="grid-line"/>`;
       ylabels += `<text x="${padL - 8}" y="${(gy + 3).toFixed(1)}" text-anchor="end" class="tick-label">${fmt(val)}</text>`;
+    }
+
+    // Projection series (gold solid + area)
+    let pts = tableData.map((d, i) => `${x(i).toFixed(1)},${y(d.balance).toFixed(1)}`);
+    const area = `${padL},${y(0).toFixed(1)} ${pts.join(' ')} ${x(n - 1).toFixed(1)},${y(0).toFixed(1)}`;
+
+    // Actual logged series (green dashed) — placed along the same axis so the
+    // line extends right as you log more months into the plan.
+    let actPts = '', actDots = '';
+    if(logs.length) {
+      const anchorBalance = LOG_ANCHOR > 0 ? LOG_ANCHOR : (logs[0].balance);
+      const actAll = [{ balance: anchorBalance }].concat(logs);
+      actPts = actAll.map((l, i) => `${x((i / (n - 1 || 1)) * (n - 1)).toFixed(1)},${y(l.balance).toFixed(1)}`).join(' ');
+      actDots = logs.map((l, i) => {
+        const ax = x(((i + 1) / (n - 1 || 1)) * (n - 1));
+        return `<circle cx="${ax.toFixed(1)}" cy="${y(l.balance).toFixed(1)}" r="3" class="actual-dot"/>`;
+      }).join('');
     }
 
     // X labels (start, ~middle, end)
@@ -1157,6 +1188,16 @@
       if(d.withdrawn > 0) dots += `<circle cx="${x(i).toFixed(1)}" cy="${y(d.balance).toFixed(1)}" r="3" class="bagged-dot"/>`;
     });
 
+    // Legend
+    const legend = `
+      <g>
+        <line x1="${padL}" y1="${padT - 12}" x2="${padL + 16}" y2="${padT - 12}" stroke="var(--gold)" stroke-width="2"/>
+        <text x="${padL + 22}" y="${padT - 8}" class="legend-label">Projection</text>
+        <line x1="${padL + 110}" y1="${padT - 12}" x2="${padL + 126}" y2="${padT - 12}" stroke="var(--green)" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="${padL + 132}" y="${padT - 8}" class="legend-label">Actual</text>
+      </g>
+    `;
+
     box.innerHTML = `
       <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
         <defs>
@@ -1165,10 +1206,11 @@
             <stop offset="100%" stop-color="#F5C842" stop-opacity="0.02"/>
           </linearGradient>
         </defs>
-        ${grid}${ylabels}
+        ${grid}${ylabels}${legend}
         <polygon points="${area}" class="area-fill"/>
         <polyline points="${pts.join(' ')}" class="line-stroke"/>
-        ${dots}${xlabels}
+        ${actPts ? '<polyline points="' + actPts + '" class="actual-line"/>' : ''}
+        ${actDots}${dots}${xlabels}
       </svg>
     `;
   }
@@ -1294,6 +1336,7 @@
       `;
       list.appendChild(item);
     });
+    if(typeof renderChart === 'function') renderChart();
   }
 
   // ── Clear all logs ───────────────────────────────────────────────
