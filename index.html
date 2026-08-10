@@ -355,6 +355,58 @@
     transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
+  /* Chart */
+  .chart-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.5s ease 0.25s both;
+  }
+
+  .chart-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .chart-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  .chart-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .chart-svg .grid-line { stroke: rgba(245,200,66,0.08); }
+  .chart-svg .area-fill {
+    fill: url(#chartGrad);
+  }
+  .chart-svg .line-stroke {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .chart-svg .bagged-dot { fill: #7B9EFF; }
+  .chart-svg .tick-label {
+    fill: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
   /* Table */
   .table-wrap {
     background: var(--surface);
@@ -732,6 +784,13 @@
       <div class="stat-progress-bg"><div class="stat-progress-fill" id="doubleBar" style="width:0%"></div></div>
     </div>
   </div>
+
+  <!-- Chart -->
+  <div class="chart-panel">
+    <div class="chart-title" style="display:flex;align-items:center;gap:7px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 12.5h12M3.5 12V7.5M7 12V4.5M10.5 12v-5M14 12V3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> VAULT TRAJECTORY</div>
+    <div id="chartBox"></div>
+    <div class="chart-hint">Projected vault balance — gold bars are the bagged income after cash-out begins</div>
+  </div>
   </div>
 
   <!-- Tiers -->
@@ -750,6 +809,7 @@
     <div class="table-header">
       <div class="table-title" style="display:flex;align-items:center;gap:7px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 13h12M4 9v3M7 6v6M10 4v8M13 8v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> VAULT LEDGER</div>
       <button class="toggle-btn" id="toggleBtn" onclick="toggleRows()">Show All</button>
+      <button class="toggle-btn" onclick="exportLedgerCSV()">Export CSV</button>
     </div>
     <table>
       <thead>
@@ -771,9 +831,14 @@
   <div class="tab-panel" id="tab-log">
   <!-- Real Monthly Log -->
   <div class="log-section">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
       <div class="log-title" style="margin-bottom:0;display:flex;align-items:center;gap:7px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3" y="1.5" width="10" height="13" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5 4h6M5 7h6M5 10h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg> THE HUNT LOG</div>
-      <button onclick="clearAllLogs()" style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--muted);background:none;border:1px solid var(--border);padding:4px 12px;border-radius:2px;cursor:pointer;" onmouseover="this.style.color='var(--red)';this.style.borderColor='var(--red)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">Clear All</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button onclick="backupData()" style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--muted);background:none;border:1px solid var(--border);padding:4px 12px;border-radius:2px;cursor:pointer;" onmouseover="this.style.color='var(--gold)';this.style.borderColor='var(--gold)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">Backup</button>
+        <label for="restoreFile" style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--muted);background:none;border:1px solid var(--border);padding:4px 12px;border-radius:2px;cursor:pointer;" onmouseover="this.style.color='var(--gold)';this.style.borderColor='var(--gold)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">Restore</label>
+        <input type="file" id="restoreFile" accept="application/json,.json" style="display:none" onchange="restoreData()">
+        <button onclick="clearAllLogs()" style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--muted);background:none;border:1px solid var(--border);padding:4px 12px;border-radius:2px;cursor:pointer;" onmouseover="this.style.color='var(--red)';this.style.borderColor='var(--red)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">Clear All</button>
+      </div>
     </div>
     <div class="log-entry-form">
       <select id="logMonth" style="appearance:none;-webkit-appearance:none"></select>
@@ -928,6 +993,7 @@
 
     renderMilestones(start, finalBalance, tableData, totalMonths);
     renderTable();
+    renderChart();
   }
 
   // ── Milestones ───────────────────────────────────────────────────
@@ -987,6 +1053,126 @@
     renderTable();
   }
 
+  // ── Export / Backup ─────────────────────────────────────────────
+  function downloadFile(name, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportLedgerCSV() {
+    if(!tableData.length) return;
+    const rows = [
+      ['Month','Opening Gold','Gold Mined','Gold Poured In','Bagged','Vault Balance','Note']
+    ];
+    tableData.forEach(d => {
+      rows.push([d.m, fmtFull(d.opening), fmtFull(d.gain), fmtFull(d.dep), fmtFull(d.withdrawn), fmtFull(d.balance), d.note]);
+    });
+    const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    downloadFile('vault-ledger.csv', '\ufeff' + csv, 'text/csv;charset=utf-8');
+  }
+
+  function backupData() {
+    const cfg = {};
+    ['startBalance','monthlyReturn','monthlyDeposit','months','payoutSplit','withdrawAfter'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) cfg[id] = el.value;
+    });
+    const data = { app: 'FalconsVault', version: 1, exportedAt: new Date().toISOString(), config: cfg, logs, anchor: LOG_ANCHOR };
+    downloadFile('falcons-vault-backup.json', JSON.stringify(data, null, 2), 'application/json');
+  }
+
+  function restoreData() {
+    const inp = document.getElementById('restoreFile');
+    if(!inp || !inp.files || !inp.files[0]) return;
+    const file = inp.files[0];
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if(data.app !== 'FalconsVault') throw new Error('Not a Falcon\'s Vault backup');
+        if(data.logs) {
+          logs = data.logs;
+          saveLogs();
+        }
+        if(data.config) {
+          Object.keys(data.config).forEach(id => {
+            const el = document.getElementById(id);
+            if(el && data.config[id] !== undefined && data.config[id] !== '') el.value = data.config[id];
+          });
+          saveConfig();
+        }
+        if(data.anchor !== undefined) { LOG_ANCHOR = data.anchor; try { localStorage.setItem(ANCHOR_KEY, String(LOG_ANCHOR)); } catch(e) {} }
+        renderLogs();
+        calculate();
+        alert('Backup restored.');
+      } catch(e) {
+        alert('Restore failed: ' + e.message);
+      }
+    };
+    reader.readAsText(file);
+    inp.value = '';
+  }
+
+  // ── Chart ────────────────────────────────────────────────────────
+  function renderChart() {
+    const box = document.getElementById('chartBox');
+    if(!box || !tableData.length) return;
+    const W = 820, H = 250, padL = 56, padR = 20, padT = 18, padB = 30;
+    const n = tableData.length;
+    const maxVal = Math.max(...tableData.map(d => d.balance)) * 1.15 || 1;
+    const iw = W - padL - padR, ih = H - padT - padB;
+
+    const x = i => padL + (n === 1 ? iw / 2 : (i * iw) / (n - 1));
+    const y = v => padT + ih - (v / maxVal) * ih;
+
+    let pts = tableData.map((d, i) => `${x(i).toFixed(1)},${y(d.balance).toFixed(1)}`);
+    const area = `${padL},${y(0).toFixed(1)} ${pts.join(' ')} ${x(n - 1).toFixed(1)},${y(0).toFixed(1)}`;
+
+    // Y gridlines + labels (4 lines)
+    let grid = '', ylabels = '';
+    for(let g = 0; g <= 4; g++) {
+      const val = (maxVal / 4) * g;
+      const gy = y(val);
+      grid += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" class="grid-line"/>`;
+      ylabels += `<text x="${padL - 8}" y="${(gy + 3).toFixed(1)}" text-anchor="end" class="tick-label">${fmt(val)}</text>`;
+    }
+
+    // X labels (start, ~middle, end)
+    let xlabels = '';
+    const tickIdx = [0, Math.floor((n - 1) / 2), n - 1];
+    tickIdx.forEach(i => {
+      xlabels += `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="tick-label">M${tableData[i].m}</text>`;
+    });
+
+    // bagged-income dots
+    let dots = '';
+    tableData.forEach((d, i) => {
+      if(d.withdrawn > 0) dots += `<circle cx="${x(i).toFixed(1)}" cy="${y(d.balance).toFixed(1)}" r="3" class="bagged-dot"/>`;
+    });
+
+    box.innerHTML = `
+      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F5C842" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#F5C842" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        ${grid}${ylabels}
+        <polygon points="${area}" class="area-fill"/>
+        <polyline points="${pts.join(' ')}" class="line-stroke"/>
+        ${dots}${xlabels}
+      </svg>
+    `;
+  }
+
   function switchTab(id, btn) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1001,6 +1187,9 @@
           });
         });
       }, 80);
+    }
+    if(id === 'tab-command') {
+      setTimeout(renderChart, 80);
     }
   }
 
