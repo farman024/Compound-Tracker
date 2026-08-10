@@ -802,7 +802,10 @@
 
   <!-- Chart -->
   <div class="chart-panel">
-    <div class="chart-title" style="display:flex;align-items:center;gap:7px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 12.5h12M3.5 12V7.5M7 12V4.5M10.5 12v-5M14 12V3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> VAULT TRAJECTORY</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:8px">
+      <div class="chart-title" style="margin-bottom:0;display:flex;align-items:center;gap:7px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 12.5h12M3.5 12V7.5M7 12V4.5M10.5 12v-5M14 12V3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> VAULT TRAJECTORY</div>
+      <button class="toggle-btn" id="projToggle" onclick="toggleProjection()">Projection: On</button>
+    </div>
     <div id="chartBox"></div>
     <div class="chart-hint">Solid gold = projected plan · dashed green = your actual logged balance</div>
   </div>
@@ -882,6 +885,7 @@
 <script>
   let tableData = [];
   let showAll = false;
+  let showProjection = true;
   let logs = [];
   let LOG_ANCHOR = 500;
 
@@ -1143,7 +1147,7 @@
     const n = tableData.length;
     const maxProj = Math.max(...tableData.map(d => d.balance)) * 1.15 || 1;
     const maxLog  = logs.length ? Math.max(LOG_ANCHOR, ...logs.map(l => l.balance)) * 1.1 : 0;
-    const maxVal  = Math.max(maxProj, maxLog, 1);
+    const maxVal  = Math.max(showProjection ? maxProj : 0, maxLog, 1);
     const iw = W - padL - padR, ih = H - padT - padB;
 
     const x = i => padL + (n === 1 ? iw / 2 : (i * iw) / (n - 1));
@@ -1158,9 +1162,12 @@
       ylabels += `<text x="${padL - 8}" y="${(gy + 3).toFixed(1)}" text-anchor="end" class="tick-label">${fmt(val)}</text>`;
     }
 
-    // Projection series (gold solid + area)
-    let pts = tableData.map((d, i) => `${x(i).toFixed(1)},${y(d.balance).toFixed(1)}`);
-    const area = `${padL},${y(0).toFixed(1)} ${pts.join(' ')} ${x(n - 1).toFixed(1)},${y(0).toFixed(1)}`;
+    // Projection series (gold solid + area) — hidden when toggle is off
+    let pts = '', area = '';
+    if(showProjection) {
+      pts = tableData.map((d, i) => `${x(i).toFixed(1)},${y(d.balance).toFixed(1)}`).join(' ');
+      area = `${padL},${y(0).toFixed(1)} ${pts} ${x(n - 1).toFixed(1)},${y(0).toFixed(1)}`;
+    }
 
     // Actual logged series (green dashed) — placed along the same axis so the
     // line extends right as you log more months into the plan.
@@ -1182,19 +1189,22 @@
       xlabels += `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="tick-label">M${tableData[i].m}</text>`;
     });
 
-    // bagged-income dots
+    // bagged-income dots (only when projection shown)
     let dots = '';
-    tableData.forEach((d, i) => {
-      if(d.withdrawn > 0) dots += `<circle cx="${x(i).toFixed(1)}" cy="${y(d.balance).toFixed(1)}" r="3" class="bagged-dot"/>`;
-    });
+    if(showProjection) {
+      tableData.forEach((d, i) => {
+        if(d.withdrawn > 0) dots += `<circle cx="${x(i).toFixed(1)}" cy="${y(d.balance).toFixed(1)}" r="3" class="bagged-dot"/>`;
+      });
+    }
 
-    // Legend
+    // Legend — projection entry only when shown
     const legend = `
       <g>
+        ${showProjection ? `
         <line x1="${padL}" y1="${padT - 12}" x2="${padL + 16}" y2="${padT - 12}" stroke="var(--gold)" stroke-width="2"/>
-        <text x="${padL + 22}" y="${padT - 8}" class="legend-label">Projection</text>
-        <line x1="${padL + 110}" y1="${padT - 12}" x2="${padL + 126}" y2="${padT - 12}" stroke="var(--green)" stroke-width="2" stroke-dasharray="5 4"/>
-        <text x="${padL + 132}" y="${padT - 8}" class="legend-label">Actual</text>
+        <text x="${padL + 22}" y="${padT - 8}" class="legend-label">Projection</text>` : ''}
+        <line x1="${showProjection ? padL + 110 : padL}" y1="${padT - 12}" x2="${showProjection ? padL + 126 : padL + 16}" y2="${padT - 12}" stroke="var(--green)" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="${showProjection ? padL + 132 : padL + 22}" y="${padT - 8}" class="legend-label">Actual</text>
       </g>
     `;
 
@@ -1207,12 +1217,18 @@
           </linearGradient>
         </defs>
         ${grid}${ylabels}${legend}
-        <polygon points="${area}" class="area-fill"/>
-        <polyline points="${pts.join(' ')}" class="line-stroke"/>
+        ${showProjection ? '<polygon points="' + area + '" class="area-fill"/><polyline points="' + pts + '" class="line-stroke"/>' : ''}
         ${actPts ? '<polyline points="' + actPts + '" class="actual-line"/>' : ''}
         ${actDots}${dots}${xlabels}
       </svg>
     `;
+  }
+
+  function toggleProjection() {
+    showProjection = !showProjection;
+    const btn = document.getElementById('projToggle');
+    if(btn) btn.textContent = 'Projection: ' + (showProjection ? 'On' : 'Off');
+    renderChart();
   }
 
   function switchTab(id, btn) {
