@@ -56,7 +56,7 @@ npx serve .
 Live on GitHub Pages:
 
 ```
-https://farman024.github.io/Compound-Tracker/
+https://farman024.github.io/Falcons-Vault/
 ```
 
 ## Tech
