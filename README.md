@@ -63,6 +63,6 @@ https://farman024.github.io/Compound-Tracker/
 
 - Vanilla HTML / CSS / JS — no frameworks, no dependencies
 - `manifest.json` for PWA installability
-- Dark UI in DM Mono / Bebas Neue with a gold-on-obsidian palette
+- **Gilded Obsidian** theme — dark UI in DM Mono / Bebas Neue with a gold-on-obsidian palette
 
 > *"Wealth is a hunt. Lay the bait, track the trail, bank the gold."*
